@@ -1,0 +1,19 @@
+# Telegram
+telethon>=1.36,<2
+aiogram>=3.4,<4
+
+# БД
+sqlalchemy[asyncio]>=2.0
+asyncpg>=0.29
+alembic>=1.13
+
+# Конфигурация и утилиты
+pydantic>=2.6
+pydantic-settings>=2.2
+python-dotenv>=1.0
+tenacity>=8.2
+
+# Dev
+pytest>=8.0
+pytest-asyncio>=0.23
+ruff>=0.4
