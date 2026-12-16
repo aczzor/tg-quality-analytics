@@ -9,7 +9,6 @@ alembic>=1.13
 
 # Конфигурация и утилиты
 pydantic>=2.6
-pydantic-settings>=2.2
 python-dotenv>=1.0
 tenacity>=8.2
 

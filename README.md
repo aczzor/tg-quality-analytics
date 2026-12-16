@@ -47,12 +47,62 @@ MTProto-режим (полный сбор с историей) — после п
 `.venv\Scripts\python.exe -m collector.main`
 
 ## Что нужно настроить (.env)
-| Переменная | Назначение |
-|---|---|
-| `ADMIN_BOT_TOKEN` | токен бота от @BotFather |
-| `ADMIN_TG_IDS` | числовой ID администраторов (через запятую) |
-| `YANDEX_API_KEY`, `YANDEX_FOLDER_ID` | YandexGPT; без них работают только правила |
-| `TELEGRAM_API_ID/HASH/PHONE` | MTProto-сбор (опционально) |
+
+Все секретные данные проекта передаются через файл `.env` в корне проекта.
+Загрузка в программу выполняется функцией **`load_env()`** (модуль `config.py`,
+основанная на `python-dotenv`) — см. `config.py`, которая вызывается при
+старте каждого модуля через `get_settings()`.
+
+Пример заполнения — в файле [`.env.example`](.env.example) в репозитории:
+
+```dotenv
+# --- Telegram MTProto (служебный аккаунт для сбора истории; опционально) ---
+TELEGRAM_API_ID=1234567
+TELEGRAM_API_HASH=0123456789abcdef0123456789abcdef
+TELEGRAM_PHONE=+79001234567
+
+# --- Боты Telegram (обязательно, от @BotFather) ---
+ADMIN_BOT_TOKEN=7000000001:AAAAadmin_bot_token_example
+COLLECTOR_BOT_TOKEN=7000000002:AAAAcollector_bot_token_example
+
+# --- Администраторы (числовые ID, через запятую) ---
+ADMIN_TG_IDS=5055425235,123456789
+
+# --- База данных PostgreSQL ---
+DATABASE_URL=postgresql+asyncpg://tgcollector:tgcollector@localhost:5432/tgcollector
+
+# --- Collector ---
+COLLECTOR_MODE=both
+BACKFILL_LIMIT=1000
+
+# --- YandexGPT (опционально; без ключей работают только эвристические правила) ---
+YANDEX_API_KEY=AAAA_example_api_key
+YANDEX_FOLDER_ID=b1g_example_folder_id
+YANDEX_MODEL=yandexgpt/latest
+
+# --- Пайплайн анализа ---
+PIPELINE_BATCH=20
+PIPELINE_INTERVAL_SEC=60
+SLA_MINUTES=60
+```
+
+| Переменная | Обязательна | Описание |
+|---|---|---|
+| `TELEGRAM_API_ID` | нет | API ID приложения Telegram (my.telegram.org) для MTProto-сбора истории |
+| `TELEGRAM_API_HASH` | нет | API Hash приложения Telegram |
+| `TELEGRAM_PHONE` | нет | Телефон служебного аккаунта в формате `+7...` (первый вход интерактивный) |
+| `ADMIN_BOT_TOKEN` | **да** | Токен админ-бота — интерфейс администратора |
+| `COLLECTOR_BOT_TOKEN` | **да** | Токен бота-коллектора, который сидит в группах и собирает сообщения |
+| `ADMIN_TG_IDS` | **да** | Числовые Telegram ID администраторов через запятую |
+| `DATABASE_URL` | **да** | DSN PostgreSQL для SQLAlchemy+asyncpg |
+| `COLLECTOR_MODE` | нет | Режим сбора: `mtproto`, `bot` или `both` (по умолчанию) |
+| `BACKFILL_LIMIT` | нет | Сколько последних сообщений забирать при первом подключении к чату |
+| `YANDEX_API_KEY` | нет | API-ключ YandexGPT; без него работает только анализ по правилам |
+| `YANDEX_FOLDER_ID` | нет | Folder ID в Yandex Cloud для YandexGPT |
+| `YANDEX_MODEL` | нет | Имя модели YandexGPT (по умолчанию `yandexgpt/latest`) |
+| `PIPELINE_BATCH` | нет | Размер батча сообщений для анализа |
+| `PIPELINE_INTERVAL_SEC` | нет | Период опроса новых сообщений пайплайном, сек |
+| `SLA_MINUTES` | нет | Норматив времени ответа; превышение → проблема качества |
 
 ## Команды Admin-бота
 | Команда | Описание |

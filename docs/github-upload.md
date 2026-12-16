@@ -1,51 +1,52 @@
 # Инструкция по публикации проекта на GitHub
 
+> Проект уже загружен в репозиторий:
+> **https://github.com/aczzor/tg-quality-analytics**
+
+## Обновление репозитория после правок
+
+```powershell
+cd "C:\Users\Данир\Documents\deepseek-harness\default-workspace"
+git add -A
+git commit -m "Описание изменений"
+git push
+```
+
 ## ВАЖНО: секреты
 
 В `.env` лежат реальные токены ботов. Файл `.env` исключён из `.gitignore`
-и **не должен попадать в репозиторий**. В репозиторий идёт только `.env.example`
-с пустыми значениями.
+и **не должен попадать в публичный репозиторий**. В репозиторий идёт только
+`.env.example` с примерами значений.
+
+Проверка перед коммитом:
+
+```powershell
+git status --short          # .env НЕ должен быть в списке
+git diff --cached --name-only | findstr /I ".env"
+```
 
 Если токен случайно попал в коммит — немедленно перевыпустите его через @BotFather
 (`/revoke`) и очистите историю (`git filter-repo` или BFG Repo-Cleaner).
 
-## 1. Создать репозиторий на GitHub
+## Авторизация
 
-1. Войдите на github.com → **New repository**.
-2. Имя: например `tg-quality-analytics`.
-3. Visibility: **Public** (для сдачи практики) или Private.
-4. **Не** ставьте галочки Add README / .gitignore / license — они уже есть.
-5. Нажмите **Create repository**. Скопируйте URL вида
-   `https://github.com/ВАШ_ЛОГИН/tg-quality-analytics.git`.
+При `git push` Git запросит учётные данные:
+- **Username:** ваш логин GitHub;
+- **Password:** Personal Access Token (не пароль от аккаунта).
 
-## 2. Инициализировать локальный репозиторий
+Для classic-токена достаточно scope `repo`. Для fine-grained в разделе
+**Repository permissions → Contents** нужно выставить **Read and write**,
+иначе `push` вернёт `403 Permission denied`.
 
-```powershell
-cd "C:\Users\Данир\Documents\deepseek-harness\default-workspace"
-git init
-git add .
-git status          # УБЕДИТЕСЬ: .env НЕ в списке!
-git commit -m "Проект: сбор и анализ качества коммуникаций в Telegram"
-git branch -M main
-git remote add origin https://github.com/ВАШ_ЛОГИН/tg-quality-analytics.git
-git push -u origin main
-```
+## Проверка после загрузки
 
-При первом `push` Git попросит авторизацию: вместо пароля используется
-**Personal Access Token** (GitHub → Settings → Developer settings →
-Personal access tokens → Tokens (classic) → Generate new token, права `repo`).
-
-## 3. Проверка после загрузки
-
-Откройте репозиторий на GitHub и убедитесь:
 - [ ] `.env` отсутствует, `.env.example` присутствует;
 - [ ] нет папки `.venv/` и `__pycache__/`;
-- [ ] все 6 отчётов `Спринт N.docx` на месте;
+- [ ] все отчёты `Спринт N.docx` на месте;
 - [ ] README отображается на главной странице;
 - [ ] папки `bot/ collector/ db/ pipeline/ tests/ docs/` загружены.
 
-## 4. Что ещё приложить (по требованиям практики)
+## Что приложить к сдаче практики
 
-- Ссылку на репозиторий — в отчёт.
-- Инструкцию запуска (уже в README).
-- При наличии — скриншоты работающего бота.
+- Ссылку на публичный репозиторий;
+- Видео-демонстрацию работы (требование практики).
